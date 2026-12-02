@@ -1218,7 +1218,7 @@
       </div>
 
       <div class="topbar-actions no-print">
-        <button type="button" class="demo-pill" id="demoModeBtn" title="สลับดูข้อมูลจำลอง 16 ฝ่ายสำหรับนำเสนอผู้บริหาร">
+        <button type="button" class="demo-pill" id="demoModeBtn" title="สลับดูข้อมูลจำลอง 16 ฝ่ายสำหรับนำเสนอผู้บริหาร" style="display:none;">
           <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>
           <span id="demoModeBtnLabel">โหมดนำเสนอ (จำลอง)</span>
         </button>
@@ -1228,7 +1228,12 @@
           <span class="sync-pill-label" id="gsTopLabel">กำลังตรวจสอบการเชื่อมต่อ</span>
         </button>
 
-        <div class="menu-wrap">
+        <button type="button" class="btn btn-sm" id="adminUnlockBtn" title="เข้าสู่โหมดผู้จัดงาน (Admin)">
+          <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          Admin
+        </button>
+
+        <div class="menu-wrap" id="facilitatorMenuWrap" style="display:none;">
           <button type="button" class="btn btn-sm" id="facilitatorMenuBtn" aria-expanded="false" aria-haspopup="menu" aria-controls="facilitatorDropdown">
             <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
             สำหรับผู้จัดงาน
@@ -1259,6 +1264,10 @@
             <button type="button" class="menu-item danger" role="menuitem" id="resetBtn">
               <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
               ล้างข้อมูลในเครื่อง
+            </button>
+            <button type="button" class="menu-item" role="menuitem" id="adminLockBtn">
+              <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              ล็อกโหมด Admin
             </button>
           </div>
         </div>
@@ -1354,8 +1363,8 @@
 
               <div class="field">
                 <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-                  <label style="margin:0;">1. เป้าหมายและบทบาทสำคัญของฝ่ายเราในปี 2027 (Our Purpose &amp; Goals)</label>
-                  <button type="button" class="btn btn-sm" id="addQ1Btn">+ เพิ่มเป้าหมาย</button>
+                  <label style="margin:0;">1. ตัวชี้วัดผลงานฝ่ายในปี 2027 (Department KPI)</label>
+                  <button type="button" class="btn btn-sm" id="addQ1Btn">+ เพิ่ม KPI</button>
                 </div>
                 <div id="q1ItemsWrap" class="stack-4" style="gap:8px;"></div>
               </div>
@@ -1753,6 +1762,30 @@
     </div>
   </div>
 
+  <!-- Admin Password Modal -->
+  <div id="adminAuthModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="adminAuthTitle">
+    <div class="modal-box" style="max-width:420px;">
+      <div class="card-header">
+        <div>
+          <h2 id="adminAuthTitle" class="card-title">เข้าสู่โหมดผู้จัดงาน (Admin)</h2>
+          <p class="card-desc">กรุณากรอกรหัสผ่านเพื่อใช้งานโหมดนำเสนอและเครื่องมือผู้จัดงาน</p>
+        </div>
+        <button type="button" class="btn btn-sm" id="closeAdminModalBtn">ปิด</button>
+      </div>
+      <form id="adminAuthForm" class="stack-4">
+        <div class="field">
+          <label for="adminPasswordInput">รหัสผ่าน Admin</label>
+          <input type="password" id="adminPasswordInput" placeholder="กรอกรหัสผ่าน" autocomplete="current-password" required />
+          <div id="adminAuthError" style="display:none;color:var(--crimson-600);font-size:0.78rem;font-weight:600;margin-top:4px;">รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง</div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;">
+          <button type="button" class="btn btn-sm" id="cancelAdminModalBtn">ยกเลิก</button>
+          <button type="submit" class="btn btn-sm btn-primary">ปลดล็อก</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script>
@@ -1865,7 +1898,7 @@
       },
       EF: {
         dept: 'EF',
-        q1: 'กำกับวินัยทางการเงิน โครงสร้างต้นทุน และสภาพคล่องกลุ่มบริษัทให้แข็งแกร่งรองรับการเติบโต',
+        q1: '1) รักษาอัตราส่วนสภาพคล่อง (Current Ratio) และวินัยทางการเงินกลุ่มบริษัทตามเป้าหมาย 100%\n2) คุมต้นทุนทางการเงินและโครงสร้างงบลงทุนให้เป็นไปตามแผนปี 2027',
         q2: 'ต้องจัดสมดุลระหว่างงบลงทุนเปลี่ยนผ่านพลังงาน (SAF/Digital) กับเป้าหมายผลตอบแทนผู้ถือหุ้น',
         q3Codes: ['BZ', 'FA', 'FF', 'MG', 'MI', 'MS', 'MX'],
         q3GiveTake: {
@@ -1881,7 +1914,7 @@
       },
       FA: {
         dept: 'FA',
-        q1: 'ปิดบัญชีองค์กรแม่นยำ ตรงเวลา และให้ข้อมูลต้นทุนรายสถานีเพื่อใช้ตัดสินใจเชิงบริหาร',
+        q1: '1) ปิดบัญชีรายเดือนและงบการเงินองค์กรตรงเวลา 100% (ความแม่นยำ 100%)\n2) จัดทำรายงานต้นทุนรายสถานีให้แล้วเสร็จตาม SLA เพื่อใช้ตัดสินใจเชิงบริหาร',
         q2: 'ใบสั่งซ่อมและเอกสารหน้างานช่วงปลายเดือนตกหล่น ทำให้ต้องติดตามปิดยอดซ้ำ',
         q3Codes: ['AZ', 'BZ', 'EF', 'FF', 'MG', 'RZ', 'TZ'],
         q3GiveTake: {
@@ -1897,7 +1930,7 @@
       },
       FF: {
         dept: 'FF',
-        q1: 'บริหารกระแสเงินสด แหล่งเงินทุน และความเสี่ยงทางการเงินเพื่อรองรับแผนลงทุนปี 2027',
+        q1: '1) บริหารกระแสเงินสดและสภาพคล่องส่วนเกินให้พร้อมรองรับแผนลงทุนปี 2027 100%\n2) บริหารความเสี่ยงด้านอัตราแลกเปลี่ยนและแหล่งเงินทุนให้อยู่ในกรอบเป้าหมาย',
         q2: 'ความผันผวนของอัตราดอกเบี้ยและแผนเบิกจ่ายโครงการลงทุนขนาดใหญ่ที่ปรับเปลี่ยนตามหน้างาน',
         q3Codes: ['BZ', 'EF', 'FA', 'MS', 'MX'],
         q3GiveTake: {
@@ -1928,7 +1961,7 @@
       },
       MC: {
         dept: 'MC',
-        q1: 'สื่อสารทิศทางองค์กร ONE HEART, SHARED SKY ให้พนักงานทุกระดับเข้าใจตรงกันและเสริมภาพลักษณ์ BAFS',
+        q1: '1) ดัชนีความเข้าใจทิศทางองค์กร ONE HEART, SHARED SKY ของพนักงาน ≥ 85%\n2) คะแนนภาพลักษณ์และความเชื่อมั่นแบรนด์ BAFS จากผู้มีส่วนได้ส่วนเสียตามเป้า',
         q2: 'ช่องทางสื่อสารเดิมเข้าไม่ถึงพนักงานหน้างานและพนักงานกะในภูมิภาคอย่างทั่วถึง',
         q3Codes: ['AZ', 'BZ', 'DZ', 'EE', 'HZ', 'MQ', 'MS', 'MX', 'RZ'],
         q3GiveTake: {
@@ -1946,7 +1979,7 @@
       },
       MG: {
         dept: 'MG',
-        q1: 'ยกระดับธรรมาภิบาล การบริหารความเสี่ยงองค์กร และงานจัดซื้อจัดจ้าง/ธุรการให้โปร่งใสและคล่องตัว',
+        q1: '1) ผลการประเมินธรรมาภิบาล (CGR) ระดับดีเลิศ (5 ดาว) และ Zero Compliance Breach\n2) ระยะเวลาจัดซื้อจัดจ้างตาม SLA ≥ 95% อย่างโปร่งใสและตรวจสอบได้',
         q2: 'กระบวนการจัดซื้ออะไหล่เฉพาะทางนำเข้ามีขั้นตอนอนุมัติหลายด่าน ทำให้หน้างานรอนาน',
         q3Codes: ['AZ', 'DZ', 'EF', 'FA', 'MI', 'MX', 'TZ'],
         q3GiveTake: {
@@ -1962,7 +1995,7 @@
       },
       MI: {
         dept: 'MI',
-        q1: 'ตรวจสอบเชิงรุกเพื่อป้องกันความเสี่ยงด้านปฏิบัติการ การเงิน และความปลอดภัยไซเบอร์',
+        q1: '1) ดำเนินการตรวจสอบเชิงรุกด้านปฏิบัติการ การเงิน และไซเบอร์ตามแผนงาน ≥ 95%\n2) อัตราการปิดประเด็นความเสี่ยงสำคัญ (High-Risk Findings) ทันกำหนด 100%',
         q2: 'บางฝ่ายมองการตรวจสอบเป็นการจับผิด ทำให้ยังไม่กล้ารายงานจุดเสี่ยงตั้งแต่เนิ่นๆ',
         q3Codes: ['AZ', 'DZ', 'EF', 'FA', 'MG', 'MQ', 'RZ'],
         q3GiveTake: {
@@ -1995,7 +2028,7 @@
       },
       MS: {
         dept: 'MS',
-        q1: 'ขับเคลื่อนกลยุทธ์องค์กร 2027 แผนลดคาร์บอน (Net Zero Pathway) และโครงการ SAF เชิงพาณิชย์',
+        q1: '1) อัตราความก้าวหน้าโครงการตามแผนกลยุทธ์องค์กร 2027 และ Net Zero Pathway ≥ 90%\n2) ผลักดันโครงการ SAF เชิงพาณิชย์ให้บรรลุ Milestone ตามกำหนด 100%',
         q2: 'ต้องรวบรวมข้อมูลคาร์บอนและแผนลงทุนจากหลายสายงานให้เป็นฐานข้อมูลกลางชุดเดียวกัน',
         q3Codes: ['AZ', 'BZ', 'DZ', 'EF', 'FF', 'MC', 'MQ', 'MX'],
         q3GiveTake: {
@@ -2012,7 +2045,7 @@
       },
       MX: {
         dept: 'MX',
-        q1: 'ประสานงานผู้บริหารระดับสูง ติดตามมติสำคัญ และเชื่อมโยงวาระข้ามสายงานให้ขับเคลื่อนได้จริง',
+        q1: '1) อัตราการติดตามและปิดมติผู้บริหารระดับสูงทันกำหนด ≥ 95%\n2) ขับเคลื่อนวาระประสานงานข้ามสายงานให้บรรลุผลสำเร็จตามเป้าหมาย 100%',
         q2: 'วาระเร่งด่วนข้ามหลายฝ่ายบางเรื่องขาดเจ้าภาพหลัก ทำให้การติดตามผลค้างคานาน',
         q3Codes: ['BZ', 'EF', 'HZ', 'MC', 'MG', 'MS'],
         q3GiveTake: {
@@ -2027,7 +2060,7 @@
       },
       RZ: {
         dept: 'RZ',
-        q1: 'ส่งมอบบริการเติมน้ำมันที่ดอนเมืองและสนามบินภูมิภาคอย่างตรงเวลา ปลอดภัย และคุมต้นทุน',
+        q1: '1) เติมน้ำมันตรงเวลา (OTP) ที่ดอนเมืองและภูมิภาค ≥ 99.8% และ Zero Incident\n2) ควบคุมต้นทุนการปฏิบัติการต่อหน่วยให้อยู่ภายในงบประมาณ 100%',
         q2: 'สถานีภูมิภาคมีอัตรากำลังจำกัด เมื่อเกิดเหตุฉุกเฉินต้องพึ่งพาการสนับสนุนจากส่วนกลาง',
         q3Codes: ['BZ', 'EE', 'FA', 'HZ', 'MQ', 'TZ'],
         q3GiveTake: {
@@ -2058,8 +2091,11 @@
       }
     };
 
+    const ADMIN_SESSION_KEY = 'bafs_kpi_admin_unlocked_v1';
+    const ADMIN_PASSCODE = 'hod@2026';
     let state = loadState();
-    let demoMode = new URLSearchParams(window.location.search).get('demo') === '1';
+    let isAdmin = sessionStorage.getItem(ADMIN_SESSION_KEY) === '1';
+    let demoMode = isAdmin && new URLSearchParams(window.location.search).get('demo') === '1';
     let activeEmpId = 'AZ';
     let facilitatorPreview = false;
     let selectedSpiderDept = null;
@@ -2069,6 +2105,39 @@
 
     function getResponses() {
       return demoMode ? DEMO_RESPONSES : state.responses;
+    }
+
+    function updateAdminUI() {
+      const unlockBtn = document.getElementById('adminUnlockBtn');
+      const demoBtn = document.getElementById('demoModeBtn');
+      const facWrap = document.getElementById('facilitatorMenuWrap');
+      if (unlockBtn) unlockBtn.style.display = isAdmin ? 'none' : 'inline-flex';
+      if (demoBtn) demoBtn.style.display = isAdmin ? 'inline-flex' : 'none';
+      if (facWrap) facWrap.style.display = isAdmin ? 'inline-block' : 'none';
+    }
+
+    function openAdminModal() {
+      const modal = document.getElementById('adminAuthModal');
+      const input = document.getElementById('adminPasswordInput');
+      const err = document.getElementById('adminAuthError');
+      if (err) err.style.display = 'none';
+      if (input) input.value = '';
+      if (modal) modal.classList.add('open');
+      setTimeout(() => input?.focus(), 30);
+    }
+
+    function closeAdminModal() {
+      document.getElementById('adminAuthModal')?.classList.remove('open');
+    }
+
+    function lockAdminMode() {
+      isAdmin = false;
+      sessionStorage.removeItem(ADMIN_SESSION_KEY);
+      if (demoMode) demoMode = false;
+      closeFacMenu();
+      updateAdminUI();
+      renderAll();
+      toast('ออกจากโหมด Admin แล้ว');
     }
 
     function updateDemoUI() {
@@ -2083,7 +2152,12 @@
     }
 
     window.toggleDemoMode = function(forceVal) {
-      demoMode = typeof forceVal === 'boolean' ? forceVal : !demoMode;
+      const nextVal = typeof forceVal === 'boolean' ? forceVal : !demoMode;
+      if (nextVal && !isAdmin) {
+        openAdminModal();
+        return;
+      }
+      demoMode = nextVal;
       selectedSpiderDept = null;
       selectedSpiderPair = null;
       updateDemoUI();
@@ -2157,8 +2231,34 @@
       if (e.key === 'Escape') {
         closeFacMenu();
         document.getElementById('gsSettingsModal').classList.remove('open');
+        closeAdminModal();
       }
     });
+    document.getElementById('adminUnlockBtn').addEventListener('click', openAdminModal);
+    document.getElementById('closeAdminModalBtn').addEventListener('click', closeAdminModal);
+    document.getElementById('cancelAdminModalBtn').addEventListener('click', closeAdminModal);
+    document.getElementById('adminAuthModal').addEventListener('click', (e) => {
+      if (e.target.id === 'adminAuthModal') closeAdminModal();
+    });
+    document.getElementById('adminAuthForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = document.getElementById('adminPasswordInput');
+      const err = document.getElementById('adminAuthError');
+      if ((input?.value || '') === ADMIN_PASSCODE) {
+        isAdmin = true;
+        sessionStorage.setItem(ADMIN_SESSION_KEY, '1');
+        if (new URLSearchParams(window.location.search).get('demo') === '1') {
+          demoMode = true;
+        }
+        closeAdminModal();
+        renderAll();
+        toast('เข้าสู่โหมด Admin เรียบร้อยแล้ว');
+      } else {
+        if (err) err.style.display = 'block';
+        input?.select();
+      }
+    });
+    document.getElementById('adminLockBtn').addEventListener('click', lockAdminMode);
     document.getElementById('menuPrintBtn').addEventListener('click', () => {
       closeFacMenu();
       window.print();
@@ -2750,7 +2850,7 @@
       }
     });
 
-    setupAddMultiBtn('addQ1Btn', 'q1ItemsWrap', '1', 'เป้าหมายสำคัญหรือบทบาทเพิ่มเติมของฝ่าย');
+    setupAddMultiBtn('addQ1Btn', 'q1ItemsWrap', '1', 'ตัวชี้วัดผลงานฝ่ายเพิ่มเติม (Department KPI)');
     setupAddMultiBtn('addQ2Btn', 'q2ItemsWrap', '2', 'ความท้าทายหรือข้อจำกัดเพิ่มเติม');
 
     function updateFormCompletion() {
@@ -2825,7 +2925,7 @@
       }
 
       const resp = responses[emp.id] || { q1: '', q2: '', q3Codes: [], q3GiveTake: {}, q3Other: '' };
-      renderMultiInputs('q1ItemsWrap', parseMultiItems(resp.q1), '1', 'เป้าหมายสำคัญและบทบาทของฝ่ายในปี 2027');
+      renderMultiInputs('q1ItemsWrap', parseMultiItems(resp.q1), '1', 'ตัวชี้วัดผลงานฝ่ายในปี 2027 (Department KPI)');
       renderMultiInputs('q2ItemsWrap', parseMultiItems(resp.q2), '2', 'อุปสรรคหรือความท้าทายที่ฝ่ายเรากำลังเผชิญ');
       document.querySelectorAll('input[name="exQ3"]').forEach(cb => {
         cb.checked = (resp.q3Codes || []).includes(cb.value);
@@ -3309,7 +3409,7 @@
                   <div class="progress-fill" style="width:${pct}%;"></div>
                 </div>
               </div>
-              <button type="button" class="btn btn-crimson" onclick="toggleDemoMode(true)">เปิดดูด้วยข้อมูลจำลอง 16/16</button>
+              ${isAdmin ? '<button type="button" class="btn btn-crimson" onclick="toggleDemoMode(true)">เปิดดูด้วยข้อมูลจำลอง 16/16</button>' : ''}
             </div>
           `;
         }
@@ -3663,9 +3763,9 @@
             </div>
 
             <div style="margin-top:20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;border-top:1px solid var(--border);padding-top:16px;">
-              <span style="font-size:0.82rem;color:var(--slate-500);">ต้องการนำเสนอตัวอย่างให้ผู้บริหารเห็นภาพรวม 16/16 ล่วงหน้าหรือไม่?</span>
+              <span style="font-size:0.82rem;color:var(--slate-500);">${isAdmin ? 'ต้องการนำเสนอตัวอย่างให้ผู้บริหารเห็นภาพรวม 16/16 ล่วงหน้าหรือไม่?' : 'สามารถดูความคืบหน้าจากข้อมูลจริงที่มีอยู่ได้ทันที'}</span>
               <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                <button type="button" class="btn btn-crimson" onclick="toggleDemoMode(true)">เปิดดูด้วยข้อมูลจำลอง 16/16</button>
+                ${isAdmin ? '<button type="button" class="btn btn-crimson" onclick="toggleDemoMode(true)">เปิดดูด้วยข้อมูลจำลอง 16/16</button>' : ''}
                 <button type="button" class="btn" onclick="toggleSpiderPreview(true)">ดูข้อมูลจริงที่มีอยู่</button>
               </div>
             </div>
@@ -4015,7 +4115,7 @@
           title: `${c} — ${emp.n || ''}`,
           color: '#A7F3D0',
           meta: `${DEPT_META[c].name} • GIVE ${gCnt} ฝ่าย / TAKE ${tCnt} ฝ่าย`,
-          body: resp ? `เป้าหมาย: ${(resp.q1 || '').split('\n')[0]}\nคลิกเพื่อดูรายการ Give & Take ทั้งหมด` : 'ยังไม่ส่งคำตอบ'
+          body: resp ? `Department KPI: ${(resp.q1 || '').split('\n')[0]}\nคลิกเพื่อดูรายการ Give & Take ทั้งหมด` : 'ยังไม่ส่งคำตอบ'
         }) - 1;
         const baseOp = dimmed ? '0.20' : '1';
 
@@ -4339,7 +4439,7 @@
         ${resp ? `
           <div class="grid-3" style="font-size:0.84rem;">
             <div style="background:#fff;padding:14px;border-radius:var(--radius-sm);border:1px solid var(--border);border-top:3px solid var(--navy-700);">
-              <div><strong>1. เป้าหมายและบทบาทปี 2027:</strong></div>
+              <div><strong>1. Department KPI ปี 2027:</strong></div>
               <div style="color:var(--slate-700);margin-top:4px;margin-bottom:10px;white-space:pre-line;">${esc(resp.q1)}</div>
               <div><strong>2. ความท้าทายและข้อจำกัด:</strong></div>
               <div style="color:var(--slate-700);margin-top:4px;white-space:pre-line;">${esc(resp.q2)}</div>
@@ -4385,7 +4485,7 @@
     document.getElementById('exportAnalysisBtn').addEventListener('click', () => {
       closeFacMenu();
       const responses = getResponses();
-      const lines = ['\uFEFFDept,Name,Position,Status,Q1_Purpose,Q2_Challenges,Q3_RelatedDepts,Q3_Give_Summary,Q3_Take_Summary,Q3_OtherStakeholders'];
+      const lines = ['\uFEFFDept,Name,Position,Status,Q1_Department_KPI,Q2_Challenges,Q3_RelatedDepts,Q3_Give_Summary,Q3_Take_Summary,Q3_OtherStakeholders'];
       ROSTER.forEach(r => {
         const resp = responses[r.d];
         const { gives, takes } = getDeptGiveTakeLists(resp);
@@ -4406,6 +4506,7 @@
     });
 
     function renderAll() {
+      updateAdminUI();
       updateDemoUI();
       updateGsStatusUI();
       populateControls();
