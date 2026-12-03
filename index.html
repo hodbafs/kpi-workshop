@@ -1334,7 +1334,7 @@
         </div>
 
         <!-- 3-Question Form -->
-        <article class="card">
+        <article class="card" id="execFormCard" style="scroll-margin-top:84px;">
           <div class="card-header">
             <div>
               <h2 class="card-title">แบบสำรวจก่อนเข้าร่วมเวิร์กช็อป (3 ข้อ)</h2>
@@ -2092,7 +2092,7 @@
     };
 
     const ADMIN_SESSION_KEY = 'bafs_kpi_admin_unlocked_v1';
-    const ADMIN_PASSCODE = 'hod@2026';
+    const ADMIN_PASSCODE = 'hod2026';
     let state = loadState();
     let isAdmin = sessionStorage.getItem(ADMIN_SESSION_KEY) === '1';
     let demoMode = isAdmin && new URLSearchParams(window.location.search).get('demo') === '1';
@@ -2103,8 +2103,41 @@
     let spiderFilter = 'all';
     let groupSortMode = 'dynamic';
 
+    const MANDATORY_Q1_KPIS = [
+      'การควบคุมค่าใช้จ่ายภายในฝ่าย',
+      'จำนวนครั้งที่เกิดอุบัติเหตุทั่วไปที่พนักงานเป็นผู้กระทำ (รายบุคคล) ของฝ่าย (รวมผู้รับเหมาประจำ)',
+      'ผลสำเร็จของการทำงานร่วมกันระหว่างฝ่าย',
+      'ผลสำรวจความผูกพันต่องค์กรของฝ่าย (สำหรับรอง/ผู้ช่วยผู้อำนวยการขึ้นไป)'
+    ];
+
+    function parseQ1RawItems(str) {
+      if (!str || !String(str).trim()) return [];
+      return String(str)
+        .split(/\r?\n/)
+        .map(s => s.replace(/^\s*(?:\d+[\.\)]\s*|-\s*)/, '').trim())
+        .filter(Boolean);
+    }
+
+    function splitCustomQ1Items(str) {
+      const mandatorySet = new Set(MANDATORY_Q1_KPIS);
+      const custom = parseQ1RawItems(str).filter(item => !mandatorySet.has(item));
+      return custom.length ? custom : [''];
+    }
+
+    function ensureMandatoryQ1(str) {
+      const mandatorySet = new Set(MANDATORY_Q1_KPIS);
+      const custom = parseQ1RawItems(str).filter(item => !mandatorySet.has(item));
+      return [...MANDATORY_Q1_KPIS, ...custom].map((v, i) => `${i + 1}) ${v}`).join('\n');
+    }
+
     function getResponses() {
-      return demoMode ? DEMO_RESPONSES : state.responses;
+      if (!demoMode) return state.responses;
+      const out = {};
+      Object.keys(DEMO_RESPONSES).forEach(k => {
+        const r = DEMO_RESPONSES[k];
+        out[k] = { ...r, q1: ensureMandatoryQ1(r.q1) };
+      });
+      return out;
     }
 
     function updateAdminUI() {
@@ -2381,11 +2414,11 @@
         if (Array.isArray(json.directors)) {
           const nextResp = {};
           json.directors.forEach(d => {
-            if (d.status === 'Submitted' || d.q1 || d.q2 || d.q3Codes || d.q4Desc || d.q5) {
+            if (String(d.status || '').trim() === 'Submitted') {
               const gtMap = parseGiveTakePayload(d);
               const q3List = (d.q3Codes || '').split(',').map(s => s.trim()).filter(c => DEPT_META[c]);
               nextResp[d.dept] = {
-                q1: d.q1 || '',
+                q1: ensureMandatoryQ1(d.q1 || ''),
                 q2: d.q2 || '',
                 q3Codes: q3List.length ? q3List : Object.keys(gtMap).filter(c => DEPT_META[c]),
                 q3GiveTake: gtMap,
@@ -2393,7 +2426,7 @@
               };
             }
           });
-          if (Object.keys(nextResp).length > 0) state.responses = nextResp;
+          state.responses = nextResp;
         }
         saveState();
         renderAll();
@@ -2673,14 +2706,23 @@
 
     function renderMultiInputs(containerId, items, prefix, placeholder) {
       const wrap = document.getElementById(containerId);
+      const locked = containerId === 'q1ItemsWrap' ? MANDATORY_Q1_KPIS : [];
       const list = items && items.length ? items : [''];
-      wrap.innerHTML = list.map((val, idx) => `
+      const lockedHtml = locked.map((val, idx) => `
         <div style="display:flex;align-items:center;gap:8px;">
           <span class="badge badge-neutral num" style="min-width:44px;justify-content:center;">${prefix}.${idx + 1}</span>
-          <input type="text" class="multi-item-input" value="${esc(val)}" ${idx === 0 ? 'required' : ''} placeholder="${esc(placeholder)}" style="flex:1;" />
-          ${list.length > 1 ? `<button type="button" class="btn btn-sm" onclick="removeMultiItem('${containerId}', ${idx}, '${prefix}', '${esc(placeholder)}')" title="ลบข้อนี้" aria-label="ลบข้อที่ ${idx + 1}">✕</button>` : ''}
+          <input type="text" class="multi-item-locked" value="${esc(val)}" readonly tabindex="-1" style="flex:1;background:var(--bg-subtle);color:var(--slate-700);border-color:var(--border);cursor:default;" />
+          <span class="badge badge-amber" style="flex-shrink:0;">ALL</span>
         </div>
       `).join('');
+      const customHtml = list.map((val, idx) => `
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="badge badge-neutral num" style="min-width:44px;justify-content:center;">${prefix}.${locked.length + idx + 1}</span>
+          <input type="text" class="multi-item-input" value="${esc(val)}" ${idx === 0 ? 'required' : ''} placeholder="${esc(placeholder)}" style="flex:1;" />
+          ${list.length > 1 ? `<button type="button" class="btn btn-sm" onclick="removeMultiItem('${containerId}', ${idx}, '${prefix}', '${esc(placeholder)}')" title="ลบข้อนี้" aria-label="ลบข้อที่ ${locked.length + idx + 1}">✕</button>` : ''}
+        </div>
+      `).join('');
+      wrap.innerHTML = lockedHtml + customHtml;
     }
 
     function readMultiInputs(containerId) {
@@ -2689,7 +2731,8 @@
     }
 
     function serializeMultiItems(containerId) {
-      const vals = readMultiInputs(containerId).filter(Boolean);
+      const locked = containerId === 'q1ItemsWrap' ? MANDATORY_Q1_KPIS : [];
+      const vals = [...locked, ...readMultiInputs(containerId).filter(Boolean)];
       if (vals.length <= 1) return vals[0] || '';
       return vals.map((v, i) => `${i + 1}) ${v}`).join('\n');
     }
@@ -2925,7 +2968,7 @@
       }
 
       const resp = responses[emp.id] || { q1: '', q2: '', q3Codes: [], q3GiveTake: {}, q3Other: '' };
-      renderMultiInputs('q1ItemsWrap', parseMultiItems(resp.q1), '1', 'ตัวชี้วัดผลงานฝ่ายในปี 2027 (Department KPI)');
+      renderMultiInputs('q1ItemsWrap', splitCustomQ1Items(resp.q1), '1', 'ตัวชี้วัดเฉพาะของฝ่ายในปี 2027 (Department KPI)');
       renderMultiInputs('q2ItemsWrap', parseMultiItems(resp.q2), '2', 'อุปสรรคหรือความท้าทายที่ฝ่ายเรากำลังเผชิญ');
       document.querySelectorAll('input[name="exQ3"]').forEach(cb => {
         cb.checked = (resp.q3Codes || []).includes(cb.value);
@@ -3842,9 +3885,18 @@
     };
 
     window.jumpToFill = function(dept) {
-      loadExecutiveForm(dept);
       switchTab('tab-input');
-      document.getElementById('execAnswerForm')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      loadExecutiveForm(dept);
+      requestAnimationFrame(() => {
+        const card = document.getElementById('execFormCard');
+        if (card) {
+          const topbarH = document.querySelector('.topbar')?.offsetHeight || 72;
+          const y = card.getBoundingClientRect().top + window.scrollY - topbarH - 12;
+          window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+        }
+        const firstCustom = document.querySelector('#q1ItemsWrap .multi-item-input');
+        if (firstCustom) firstCustom.focus({ preventScroll: true });
+      });
     };
 
     window.selectSpiderDept = function(dept) {
